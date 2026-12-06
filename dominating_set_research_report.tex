@@ -1,0 +1,1295 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array,xurl}
+\usepackage{xcolor,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Domination polynomials: finite counterexamples and eventual tree unimodality}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\tr}{tr}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\title{Domination polynomials:\\finite counterexamples and eventual tree unimodality}
+\author{Research report prepared for Steven Heilman}
+\date{December 5, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+It is shown that every sufficiently large tree has a unimodal
+domination sequence.  We also give examples of bipartite graphs with non-unimodal dominating set sequence.
+\end{abstract}
+\setcounter{tocdepth}{1}\tableofcontents
+
+\section{What was recovered, and what is established here}
+For a finite simple graph $G=(V,E)$, put $n=|V|$ and
+\[
+ d_k(G)=\#\{S\subseteq V: |S|=k,\ S\cap N[v]\ne\varnothing
+                 \text{ for every }v\in V\},\qquad
+ D_G(z)=\sum_{k=0}^n d_k(G)z^k.
+\]
+Here $N[v]=\{v\}\cup\{u:uv\in E\}$ is the closed neighborhood of $v$.
+The domination number is $\gamma(G)=\min\{k:d_k(G)>0\}$.
+A sequence is unimodal if it weakly increases and then weakly decreases.
+Non-unimodality is witnessed by three indices $i<j<k$ with
+$d_i>d_j<d_k$; consecutive indices are unnecessary.
+
+The recovered files include the September 23, 2026 version of
+\emph{Unimodality of domination polynomials of sufficiently large trees},
+its TeX source and seven certificate programs; the earlier report
+\emph{Auditing and shrinking the Alikhani--Peng counterexample} and its
+verifier; and the September notes on arbitrarily many separated valleys
+and consecutive zigzags.
+For orientation, the actual non-unimodality counterexamples are in
+Sections~\ref{sec:oldexample}, \ref{sec:70949}, and \ref{sec:317440}.
+Section~\ref{sec:small-illustrated} reproduces small graph and tree
+illustrations from Du--Heilman--Panova \cite{DHP}; those examples disprove
+log-concavity. The eventual-tree-unimodality argument is in
+Section~\ref{sec:recovered-clt}.
+The original tree manuscript is supplied separately, and the accompanying
+archive preserves these files without rewriting their historical claims.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.23\linewidth}p{.21\linewidth}p{.48\linewidth}@{}}
+\toprule
+Construction/result & Size or scope & Status in this report\\
+\midrule
+Explicit cyclic construction & $70\,949$ vertices & Split and bipartite versions; exact integer certificate independently reproduced.\\[3pt]
+Earlier public construction & $317\,440$ vertices & Split and bipartite versions reported with exact certificates in a November 24 unrefereed release.\\[3pt]
+Recovered smaller example & $76\,195$ vertices & Deterministic specification by conditional expectation; saved floating-point verifier rerun, interval certification still absent.\\[3pt]
+Illustrated small examples & $12$ and $32$ vertices & Du--Heilman--Panova figures reproduced below; non-log-concave but unimodal.\\[3pt]
+Recovered tree theorem & Every tree of order $n\ge N_0$ & Unpublished September 23 manuscript; seven finite certificates pass; analytic argument reviewed, without formal verification.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+``Relatively small'' here means tens of thousands of vertices, compared
+with the $281\,519\,295\,838\,913$-vertex example discussed in the
+earlier files. No minimality claim is made. In particular, this report
+does not supply a non-unimodal graph on a few dozen vertices.
+
+\subsection{Log-concavity is a different question}
+Log-concavity means $d_k^2\ge d_{k-1}d_{k+1}$ at each internal index.
+The familiar nine-vertex example has sequence
+\[
+ (0,0,1,7,50,89,75,35,9,1).
+\]
+It fails log-concavity since $7^2<1\cdot50$, but is unimodal, with its
+maximum at index $5$ \cite{BB,DHP}. Thus it cannot serve as a small
+counterexample to the Alikhani--Peng unimodality conjecture.
+Likewise, the tree examples in Du--Heilman--Panova, and their
+PatternBoost code, concern non-log-concavity \cite{DHP,PatternBoost}.
+Arbitrarily many failures of log-concavity can occur while the sequence
+is still increasing at all of those indices.
+
+\subsection{Illustrated examples from Du--Heilman--Panova}
+\label{sec:small-illustrated}
+The directly relevant paper by Alina Du, Steven Heilman, and Greta Panova
+\cite{DHP} gives graph examples in its Section~5 (Figures~3--5) and tree
+examples in its Section~6 (Figures~6--8). Two of the original figures are
+reproduced here, together with their exact coefficient witnesses.
+
+The $12$-vertex graph in Figure~\ref{fig:dhp12} has $27$ edges and
+\begin{align*}
+ D_G(x)={}&x^2+10x^3+119x^4+390x^5+640x^6+653x^7\\
+         &+448x^8+210x^9+65x^{10}+12x^{11}+x^{12}.
+\end{align*}
+Thus $d_3^2=100<119=d_2d_4$, although the sequence has a single mode at
+$7$. The $32$-vertex tree in Figure~\ref{fig:dhp32} has
+\[
+ \gamma=11,\qquad (d_{11},d_{12},d_{13},d_{14})=(4,180,9441,111400),
+\]
+so $d_{12}^2=32400<37764=d_{11}d_{13}$. Its full coefficient sequence,
+recomputed from the tree, is also unimodal (mode $20$).
+The red bars in the source pictures mark failures of log-concavity, not
+valleys. Neither pictured example is a non-unimodality counterexample.
+
+Beaton--Schoonhoven \cite[Section~2, Proposition~1]{BS} give the earlier
+family $T_k$ of non-log-concave trees, of order $9k+4$ for $k\ge4$,
+beginning at $40$ vertices. Their construction was inspired by the
+independence-polynomial examples of Kadrawi--Levit \cite{KadrawiLevit}.
+Beyond individual examples, Du--Heilman--Panova
+\cite[Theorem~1.2]{DHP} construct, for every $m\ge1$, a tree with
+\[
+ d_{\gamma+2j+1}^{\,2}<d_{\gamma+2j}d_{\gamma+2j+2},
+ \qquad 0\le j<m.
+\]
+Their proof adapts Bautista-Ramos's independent-set construction
+\cite{BautistaRamos}. The computational examples use PatternBoost
+\cite{ChartonEtAl}, building on Ramos--Sun's independent-set experiments
+\cite{RamosSun}; the domination-specific code is \cite{PatternBoost}.
+These sources concern different polynomials and are attributed accordingly.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=.90\linewidth,height=.83\textheight,keepaspectratio]{figures/dhp_12_vertex_graph.png}
+\caption{Original Figure~3 of Du--Heilman--Panova \cite{DHP}:
+a $12$-vertex graph and its domination coefficients. Reproduced from the
+authors' arXiv figure asset. The red bar at $k=3$ records $10^2<1\cdot119$;
+the coefficient sequence itself is unimodal.}
+\label{fig:dhp12}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=.90\linewidth,height=.83\textheight,keepaspectratio]{figures/dhp_32_vertex_tree.png}
+\caption{Original Figure~8 of Du--Heilman--Panova \cite{DHP}:
+a $32$-vertex tree, its first four nonzero domination coefficients, and its
+Pr\"ufer code. Reproduced from the authors' arXiv figure asset. The red bar
+records $180^2<4\cdot9441$; the full sequence is unimodal.}
+\label{fig:dhp32}
+\end{figure}
+\clearpage
+
+\subsection{Two elementary tools}
+Dominating sets form an upward-closed family. Counting pairs
+$(S,v)$ with $S$ a dominating $k$-set and $v\notin S$ gives
+\[
+ (n-k)d_k\le(k+1)d_{k+1}.
+\]
+Consequently $d_0\le\cdots\le d_{\lceil n/2\rceil}$
+\cite{AP}. In particular, any valley must occur beyond this initial
+monotone range. Also, for disjoint graphs,
+$D_{G\sqcup H}=D_GD_H$. This identity alone does not preserve valleys:
+convolution can smooth them out.
+
+\section{The token construction and its bipartite hub extension}\label{sec:oldexample}
+This section records the earlier calculation.
+Its counting identities are exact; the final numerical inequalities below
+were evaluated by ordinary floating-point arithmetic. The next section
+provides examples with exact-arithmetic validation.
+
+\subsection{The split graph and its notation}
+Use the notation of Figure~\ref{fig:hub-construction}:
+$L=\{\ell_1,\ldots,\ell_a\}$ and $R=\{r_1,\ldots,r_b\}$, with
+$a,b,d\ge1$, and fix a map $\phi:L\times[d]\to R$.
+For each $(\ell,j)\in L\times[d]$, introduce a distinct token vertex
+$z_{\ell,j}$ adjacent exactly to $\ell$ and $\phi(\ell,j)$.
+For each $r\in R$, add two private leaves $u_{r,1},u_{r,2}$ adjacent
+only to $r$. Write
+\[
+ Z=\{z_{\ell,j}:\ell\in L,\ j\in[d]\},\qquad
+ U=\{u_{r,1},u_{r,2}:r\in R\}.
+\]
+Let $Q_\phi$ be the graph consisting of these edges. Making $L\cup R$
+a clique gives the split graph $G_\phi$.
+Different token vertices may have the same two neighbors; both graphs
+are simple. The hub and its additional leaves shown in Figure~\ref{fig:hub-construction}
+are introduced in Section~\ref{sec:hub-extension}.
+We use $t$ as the polynomial variable to distinguish it from the token
+labels $z_{\ell,j}$. Write $m=ad$, $M=m+2b$.
+For $X\subseteq L$, $Y\subseteq R$, let
+\[
+ e_\phi(X,Y)=\#\{(\ell,j):\ell\in X,\ \phi(\ell,j)\in Y\}.
+\]
+Omitting exactly $X\cup Y$ from the clique forces $e_\phi(X,Y)$
+auxiliary vertices and $2|Y|$ leaves. Thus
+\begin{equation}\label{eq:oldpoly}
+ D_{G_\phi}(t)=\sum_{X\subseteq L,\,Y\subseteq R}
+ t^{a+b-|X|+|Y|+e_\phi(X,Y)}
+ (1+t)^{M-2|Y|-e_\phi(X,Y)}.
+\end{equation}
+If the whole clique is omitted, all auxiliary vertices and leaves are
+forced, so every clique vertex is still dominated. This explains the
+boundary case in the identity.
+
+The terms with $Y=\varnothing$ or $X=\varnothing$ give
+\[
+ A(t)=t^b(1+t)^{a+M},\quad
+ Q(t)=t^a(1+t)^m(t+3t^2+t^3)^b,\quad
+ H(t)=t^{a+b}(1+t)^M.
+\]
+Their intersection is $H$, so $D=A+Q-H+C_\phi$, where $C_\phi$
+has nonnegative coefficients and consists of the terms with both
+omission sets nonempty. With $W=2^{M+a}$,
+\[
+ \frac{Q(1)}{W}=2^{-a}(5/4)^b.
+\]
+The coefficient distributions of $A/A(1)$ and $Q/Q(1)$ are
+\[
+ b+\operatorname{Bin}(a+M,1/2),\qquad
+ a+\operatorname{Bin}(m,1/2)+\sum_{i=1}^b Z_i,
+ \quad \Prob(Z_i=1,2,3)=\tfrac15(1,3,1).
+\]
+Their means differ by $a/2$, creating the possibility of two separated
+concentrations of coefficients.
+
+For a uniformly random map $\phi$, the average term corresponding to
+$|X|=x$, $|Y|=y$ is
+\[
+ t^{a+b-x+y}(1+t)^{M-2y-dx}(1-y/b+t)^{dx}.
+\]
+Its total mass, divided by $W$ and multiplied by the numbers of choices
+of $X,Y$, is
+\[
+ w_{x,y}=\binom ax\binom by2^{-a-2y}(1-y/(2b))^{dx}.
+\]
+After normalization its size has distribution
+\[
+ a+b-x+y+\operatorname{Bin}(M-2y-dx,1/2)
+ +\operatorname{Bin}\left(dx,\frac1{2-y/b}\right).
+\]
+These formulas reduce the mixed contribution to a finite sum of
+Poisson-binomial point probabilities. For such a sum $S$, exponential
+tilting and Fourier inversion give the upper bound
+\[
+ \Prob(S=j)\le e^{K(\theta)-\theta j}
+              e^{-V_\theta}I_0(V_\theta),
+\]
+where $K(\theta)=\log\E e^{\theta S}$, $V_\theta$ is the tilted
+variance, and $I_0(v)=(2\pi)^{-1}\int_{-\pi}^{\pi}e^{v\cos t}\,dt$.
+Indeed the modulus of the tilted characteristic function is at most
+$\exp\{-2V_\theta\sin^2(t/2)\}$.
+
+\subsection{The $76\,195$-vertex numerical example}
+The parameters $(a,b,d)=(697,2165,99)$ give
+$a+3b+ad=76\,195$ vertices and $W=2^{74030}$.
+Choose token endpoints successively to minimize the conditional
+expectation of $[t^{39379}]C_\phi$, using the smallest endpoint to break
+ties. Each comparison is between rational numbers, so this specifies a
+unique finite graph; it does not supply its adjacency list.
+The saved verifier, rerun for this report, returns:
+\begin{center}
+\begin{tabular}{rll}
+\toprule
+Index & Direction & Numerical bound for $d_k/W$\\
+\midrule
+$39180$ & lower & $0.002932477712272438$\\
+$39379$ & upper & $0.002854003730464126$\\
+$39529$ & lower & $0.0029116331336400845$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The numerical separation is $5.7629403175958\cdot10^{-5}$.
+These are reproduced numerical evaluations of valid analytic bounds,
+\emph{not outward-rounded interval enclosures}. A fixed $10^{-12}$
+allowance in the old program is not itself a proof of rounding-error
+control. This remains the verification limitation of this historical
+example; the exact examples below avoid it.
+
+The much larger example audited in the same files uses
+$d=2^{16}$, $a=2^{32}$ and
+$b=\lfloor a\log2/\log(5/4)\rfloor=13\,341\,386\,987$.
+The earlier note attributes it to an unattributed July 24 working
+document; that external document was not independently
+recovered for this report, so its provenance is recorded through the
+saved audit rather than presented as a newly verified publication.
+
+
+
+\subsection{The bipartite hub extension}\label{sec:hub-extension}
+Starting from $Q_\phi$, add a hub $h$ adjacent to every vertex of
+$L\cup R$, and add a set $V_h=\{v_1,\ldots,v_{2b}\}$ of private leaves
+adjacent only to $h$. Denote the resulting graph by $H_\phi$.
+Its bipartition, indicated by the colors in the figure, is
+\[
+ \mathcal A=L\cup R\cup V_h,\qquad
+ \mathcal B=Z\cup U\cup\{h\}.
+\]
+Thus
+\[
+ |V(G_\phi)|=a+3b+ad,\qquad
+ |V(H_\phi)|=a+5b+ad+1.
+\]
+For $(a,b,d)=(697,2165,99)$ these orders are $76\,195$ and $80\,526$,
+respectively.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=.78\textheight,keepaspectratio]{figures/bipartite_hub_construction.png}
+\caption{The bipartite hub extension $H_\phi$.
+Each $\ell\in L$ owns $d$ distinct token vertices $z_{\ell,j}$, each
+adjacent to $\ell$ and $\phi(\ell,j)\in R$. Each $r\in R$ has two
+private leaves $u$. The hub $h$ is adjacent to $L\cup R$ and has $2b$
+private leaves $v$. Blue and orange indicate the bipartition classes
+$\mathcal A$ and $\mathcal B$. The drawing is schematic: repeated
+labels denote distinct vertices, and edge crossings are not additional
+vertices.}
+\label{fig:hub-construction}
+\end{figure}
+
+The relation between the pictured graph and the split graph is exactly
+\begin{equation}\label{eq:hub-identity}
+ D_{H_\phi}(t)
+ =t(1+t)^{2b}D_{G_\phi}(t)+t^{2b}D_{Q_\phi}(t).
+\end{equation}
+Indeed, when $h$ is selected, it dominates all cores and all $v$-leaves.
+The remaining requirement is to dominate the tokens and the $u$-leaves;
+these choices are precisely those counted by $D_{G_\phi}$, while the
+$2b$ vertices in $V_h$ may be selected freely. When $h$ is omitted,
+all vertices of $V_h$ are forced, and the remaining vertices must form
+a dominating set of $Q_\phi$. This proves \eqref{eq:hub-identity}.
+
+The numerical coefficient bounds above concern $G_\phi$.
+Equation~\eqref{eq:hub-identity} describes the graph in the supplied
+figure; it does not by itself transfer those bounds to $H_\phi$,
+because multiplication by $(1+t)^{2b}$ changes the coefficients.
+The explicitly certified bipartite counterexample on $70\,949$ vertices
+is the separate construction in Section~\ref{sec:70949}.
+\clearpage
+
+\section{An explicit pair of counterexamples on 70,949 vertices}
+\label{sec:70949}
+
+The smallest explicit ordinary-domination counterexample located in the public
+sources searched for this report has $70\,949$ vertices.  More precisely,
+Anonymous's December 2026 preprint supplies a connected split graph and a
+connected bipartite graph of this order with a certified valley in their
+domination sequences \cite{EP26b}.  Its predecessor has $317\,440$ vertices
+\cite{EP26a}.  These comparisons concern the examples located in this search;
+neither the preprint nor this report establishes a minimum possible order.
+The new preprint is unrefereed.  The finite statement below was checked for this
+report by a separate implementation of its exact-arithmetic certificate;
+this verification does not certify the other asymptotic results in that paper.
+
+\subsection{Complete graph specification}
+
+Put
+\[
+ m=36,\qquad A=1901,\qquad b=17,\qquad B=mb=612,
+ \qquad E=2bA=64\,634.
+\]
+For $0\le i<m$, let
+\[
+ a_i=\left\lfloor\frac{(i+1)A}{m}\right\rfloor
+       -\left\lfloor\frac{iA}{m}\right\rfloor.
+\]
+The list $(a_i)$ contains five entries equal to $52$ and thirty-one equal
+to $53$.  Take disjoint sets $\mathcal A_i$ and $\mathcal B_i$ of
+\emph{core vertices}, with $|\mathcal A_i|=a_i$ and
+$|\mathcal B_i|=b$.  All subscripts in the construction are read modulo $m$.
+Write $\mathcal A=\bigcup_i\mathcal A_i$ and
+$\mathcal B=\bigcup_i\mathcal B_i$.
+
+Attach two distinct private leaves to each core in $\mathcal A$.
+For each ordered choice
+\[
+ u\in\mathcal A_i,\qquad
+ v\in\mathcal B_{i-1}\cup\mathcal B_i,
+\]
+introduce a distinct new vertex $w_{uv}$ and exactly the edges
+$\{u,w_{uv}\}$ and $\{w_{uv},v\}$.  Call these $E$ vertices
+\emph{incidence vertices}.  There are no other edges.  Denote this graph
+by $G_{\mathrm{bip}}$.
+Obtain $G_{\mathrm{split}}$ from $G_{\mathrm{bip}}$ by adding every edge
+between distinct cores in $\mathcal A\cup\mathcal B$.
+
+Both graphs have
+\[
+ n=A+B+2A+E=70\,949
+\]
+vertices.  The bipartition of $G_{\mathrm{bip}}$ consists of the cores on
+one side and all leaves and incidence vertices on the other.  Its core
+groups are joined around a cycle, so it is connected.  Its $\mathcal A$
+cores have degree $36$, its $\mathcal B_i$ cores have degree
+$a_i+a_{i+1}\le106$, its leaves have degree one, and its incidence
+vertices have degree two.  Thus $\Delta(G_{\mathrm{bip}})=106$ and
+$|E(G_{\mathrm{bip}})|=2E+2A=133\,070$.
+In $G_{\mathrm{split}}$, the cores form a clique and the remaining vertices
+form an independent set, as required for a split graph.
+The large order is compatible with a compact, completely deterministic
+description; no unspecified random graph is part of this finite example.
+
+
+
+\subsection{An exact expression for the split graph's polynomial}
+
+A set of vertices will be called \emph{admissible} if it dominates every
+leaf and incidence vertex.  Every admissible set dominates
+$G_{\mathrm{split}}$: if some core is selected, it dominates all cores;
+if none is selected, all leaves and incidence vertices must be selected,
+and they dominate the cores.
+
+Let $U\subseteq\mathcal A\cup\mathcal B$ be the omitted cores and put
+\[
+ r(U)=|U\cap\mathcal A|,\qquad s(U)=|U\cap\mathcal B|,
+ \qquad
+ h(U)=\sum_{i=0}^{m-1}|U\cap\mathcal A_i|
+       \bigl(|U\cap\mathcal B_{i-1}|+|U\cap\mathcal B_i|\bigr).
+\]
+The $2r(U)$ leaves of omitted $\mathcal A$ cores and the $h(U)$ incidence
+vertices whose two cores are omitted are forced into the set.  Every other
+non-core vertex is freely selected or omitted.  Consequently the following
+is an exact finite formula for the full domination polynomial:
+\begin{equation}
+\label{eq:explicit-split-polynomial}
+ D(G_{\mathrm{split}},x)=
+ \sum_{U\subseteq\mathcal A\cup\mathcal B}
+ x^{A+B+r(U)-s(U)+h(U)}
+ (1+x)^{E+2A-2r(U)-h(U)}.
+\end{equation}
+This specifies every coefficient without printing a polynomial of degree
+$70\,949$.  The identity also explains why the certificate below can avoid
+enumerating all dominating sets.
+
+\subsection{Two explicitly counted families}
+
+Let $P_A$, $P_B$, and $P_{AB}$ count admissible sets that contain all
+$\mathcal A$ cores, all $\mathcal B$ cores, and all cores, respectively.
+For a two-leaf star, selecting its core gives $x(1+x)^2$, whereas omitting
+the core forces both leaves and gives $x^2$.  It follows that
+\begin{align}
+ P_A(x)&=x^A(1+x)^{E+2A+B},\label{eq:phase-A}\\
+ P_B(x)&=x^{A+B}(1+x)^E(1+3x+x^2)^A,\label{eq:phase-B}\\
+ P_{AB}(x)&=x^{A+B}(1+x)^{E+2A}.\label{eq:phase-AB}
+\end{align}
+Thus
+\[
+ c_j=[x^j]\bigl(P_A(x)+P_B(x)-P_{AB}(x)\bigr)
+\]
+counts the union of the first two families at size $j$.
+These two families have different typical cardinalities.  The proof must
+also control all other admissible sets: a plot of the two displayed
+polynomials alone would not establish non-unimodality.
+
+\subsection{A certified bound for the total count}
+
+Write $Z=D(G_{\mathrm{split}},1)$ and $C=2^{E+2A}$.
+There are exactly $C$ completions with all cores selected.  Conditional
+on omitting $k$ cores in $\mathcal B_{i-1}$ and $l$ in $\mathcal B_i$,
+omitting one particular $\mathcal A_i$ core changes its number of
+completions by the factor $2^{-2-k-l}$.  Summing over omitted
+$\mathcal A_i$ cores and then cyclically over the $\mathcal B$ groups gives
+\begin{equation}
+\label{eq:transfer-exact}
+ \frac{Z}{C2^B}=\operatorname{tr}\left(\prod_{i=0}^{m-1}T(a_i)\right),
+ \qquad
+ T(a)_{kl}=2^{-b}\binom bl\bigl(1+2^{-2-k-l}\bigr)^a,
+ \quad 0\le k,l\le b.
+\end{equation}
+The matrices have only $18$ rows and columns.
+
+For completeness, a precise version of the upward-rounding computation is
+as follows.  Choose $Q=2^{96}$, form the integer matrix
+$\widehat T(a)_{kl}=\lceil QT(a)_{kl}\rceil$, and start with
+$M_0=QI_{18}$.  Recursively set
+\[
+ (M_{i+1})_{kl}=
+ \left\lceil Q^{-1}\sum_{t=0}^{b}(M_i)_{kt}
+                       \widehat T(a_i)_{tl}\right\rceil.
+\]
+All entries are nonnegative.  Induction therefore shows that
+$M_m/Q$ bounds the exact matrix product entry by entry.  Define the integer
+\begin{equation}
+\label{eq:Z-upper}
+ Z_+=\left\lceil C2^B\,\frac{\operatorname{tr}M_m}{Q}\right\rceil\ge Z,
+ \qquad
+ R=Z_+-P_A(1)-P_B(1)+P_{AB}(1).
+\end{equation}
+Then $R$ bounds the number of admissible sets outside the two counted
+families.  Every operation here is integer arithmetic; using upward
+rounding makes this an inequality certificate, not a floating-point
+approximation.  The original certificate uses $80$ bits; the independent
+check for this report used the $96$-bit prescription above.
+
+\subsection{Bounding the uncounted contribution at one coefficient}
+
+Put
+\[
+ L=E-A-B=62\,121,
+ \qquad u=2^{-L}\binom{L}{\lfloor L/2\rfloor}.
+\]
+For a fixed omission pattern $U$, the free non-core vertices contribute a
+shifted binomial distribution to the size.  If $h(U)\le A+B$, at least
+$L$ incidence vertices are free.  Convolution with additional independent
+choices cannot increase the largest atom, so at most a fraction $u$ of
+this pattern's completions have any specified size.
+
+If $h(U)>A+B$, the total number of completions for that pattern is
+$C2^{-2r(U)-h(U)}\le C2^{-A-B}$.  There are at most $2^{A+B}$ patterns,
+so the total contribution of all patterns in this second case is at most
+$C$.  Applying these estimates to the residual families proves, for every
+$j$,
+\begin{equation}
+\label{eq:coefficient-enclosure}
+ c_j\le d_j(G_{\mathrm{split}})\le c_j+uR+C.
+\end{equation}
+
+The coefficients $c_j$ are themselves computed exactly.  If
+$f(x)=(1+x)^E(1+3x+x^2)^A=\sum_{t\ge0}f_tx^t$, then
+\[
+ (1+4x+4x^2+x^3)f'(x)
+ =\bigl(E+3A+(3E+5A)x+(E+2A)x^2\bigr)f(x).
+\]
+With $f_0=1$ and $f_t=0$ for $t<0$, this gives
+\begin{align*}
+ t f_t={}&(E+3A-4(t-1))f_{t-1}\\
+ &+(3E+5A-4(t-2))f_{t-2}
+ +(E+2A-(t-3))f_{t-3}.
+\end{align*}
+The other terms in $c_j$ are ordinary binomial coefficients, by
+\eqref{eq:phase-A} and \eqref{eq:phase-AB}.
+Exact division in this recurrence, together with
+\eqref{eq:Z-upper}--\eqref{eq:coefficient-enclosure}, gives
+\begin{center}
+\begin{tabular}{c|ccc}
+ $j$ & $36\,456$ & $36\,577$ & $36\,700$\\ \hline
+ certified bound on $10^9d_j(G_{\mathrm{split}})/Z_+$
+ & $\ge1\,606\,136$ & $\le1\,580\,012$ & $\ge1\,612\,364$
+\end{tabular}
+\end{center}
+In particular,
+\begin{equation}
+\label{eq:certified-valley}
+ d_{36456}(G_{\mathrm{split}})>d_{36577}(G_{\mathrm{split}})
+ <d_{36700}(G_{\mathrm{split}}).
+\end{equation}
+These indices need not be consecutive: a decrease followed later by an
+increase already contradicts unimodality.  The normalizing integer is
+$Z_+$, an upper bound for $Z$, and is common to all three comparisons.
+It should not be confused with an exactly computed total count.
+
+\subsection{Passing to the bipartite graph}
+
+Every dominating set of $G_{\mathrm{bip}}$ is admissible, so the middle
+upper bound remains valid.  An admissible set can fail to dominate
+$G_{\mathrm{bip}}$ only at an omitted $\mathcal B$ core: an omitted
+$\mathcal A$ core has both its leaves selected.  Each $\mathcal B$ core
+has at least $104$ incident incidence vertices.  Conditional on the
+omitted cores, these vertices are forced selected or are independent
+fair choices among the admissible completions.  If any is forced, the
+core is dominated; otherwise its probability of being undominated is
+at most $2^{-104}$.
+A union bound over the $B=612$ bare cores therefore gives
+\[
+ 0\le d_j(G_{\mathrm{split}})-d_j(G_{\mathrm{bip}})
+ \le612\cdot2^{-104}Z_+
+ \quad\text{for every }j.
+\]
+The possible loss is smaller than the certified separation, since
+$612\cdot2^{-104}<26\,124\cdot10^{-9}$. Hence
+\[
+ d_{36456}(G_{\mathrm{bip}})>d_{36577}(G_{\mathrm{bip}})
+ <d_{36700}(G_{\mathrm{bip}}).
+\]
+This supplies two explicit ordinary-domination examples.  They contain
+cycles and give no counterexample for trees.
+
+\paragraph{Reproducibility.}
+The report's independent check is
+\texttt{counterexample\_independent\_check.py}, which implements
+\eqref{eq:Z-upper}, the coefficient recurrence, the residual bound, and
+the bipartite correction using Python integers.  It returns the three
+bounds in the table and verifies both strict valleys.
+The original manuscript and three certificate implementations are
+available in the versioned Zenodo deposit and its GitHub repository
+\cite{EP26b,EP26bcode}.  Their checks have a much narrower logical scope
+than exhaustive enumeration over all graphs of this order.
+
+\section{The earlier 317,440-vertex construction}
+\label{sec:317440}
+
+For comparison, the November 24, 2026 predecessor \cite{EP26a} gives a
+different explicit pair of split and bipartite graphs.  The following
+description and valley are recorded from that source; its numerical
+certificate was not rerun for this report.
+
+Take $m=128$ blocks indexed cyclically.  In each block place $s=20$
+singleton cores and $s=20$ disjoint triples of cores.  For each triple
+$Y$ in block $i$, each singleton core $u$ in block $i$ or $i+1$, and each
+two-element subset $Q\subset Y$, introduce a distinct clause vertex
+adjacent to exactly the three vertices in $\{u\}\cup Q$.
+Keep the cores independent for the bipartite version, and join all cores
+into a clique for the split version.  With
+\[
+ h=ms=2560,\qquad P=6ms^2=307\,200,
+\]
+both graphs have $P+4h=317\,440$ vertices.  The bipartite graph has
+$3P=921\,600$ edges and maximum degree $120$.
+
+For the split graph, let $S$ be the selected cores and let $F(S)$ count
+clause vertices having no neighbour in $S$.  The exact polynomial is
+\[
+ D(x)=\sum_{S\subseteq\{\text{cores}\}}
+        x^{|S|+F(S)}(1+x)^{P-F(S)}.
+\]
+There are two particularly simple dominating-set families: select all
+singleton cores, or select at least two vertices from every core triple.
+Their generating functions are, respectively,
+\[
+ x^h(1+x)^{P+3h}
+ \quad\text{and}\quad
+ x^{2h}(3+x)^h(1+x)^{P+h}.
+\]
+Both families have exactly $H=2^{P+3h}$ members, but their mean sizes
+are $160\,000$ and $160\,640$.  Bounding all remaining configurations
+by a transfer-matrix calculation yields the source's certified valley
+\[
+ d_{160080}>d_{160320}<d_{160560}
+\]
+for each of the split and bipartite versions \cite[Theorem~1.1]{EP26a}.
+The newer construction in Section~\ref{sec:70949} reduces the graph order
+by more than a factor of four.  The existence of these explicit witnesses
+does not identify the smallest counterexample.
+
+\section{The recovered CLT-based result for sufficiently large trees}
+\label{sec:recovered-clt}
+
+The recovered September 23, 2026 manuscript, \emph{Unimodality of
+ domination polynomials of sufficiently large trees}, states an all-trees
+result, without a maximum-degree or domination-number restriction.
+It is a private working manuscript with exact-arithmetic certificates;
+its theorem should be attributed to that manuscript, rather than presented
+as an established theorem of the published literature. Its analytic
+argument is materially stronger than the assertion that a bell-shaped
+limit implies unimodality. The main steps are recorded below, with the
+computer-assisted contraction isolated as an input.
+
+\begin{theorem}[Result stated in the recovered manuscript]
+There is an absolute computable integer $N_0$ such that every tree $T$
+on $n\ge N_0$ vertices has a unimodal dominating-set sequence. More
+precisely, write
+\[
+ D_T(x)=\sum_{j=0}^n d_j(T)x^j,
+ \qquad \mu_T(x)=\frac{xD_T'(x)}{D_T(x)}.
+\]
+For each fixed $233/1000<a\le b<\infty$, the manuscript gives a computable
+$N_{\rm LC}(a,b)$ such that, for every tree of order at least this threshold,
+\[
+ d_k(T)^2>d_{k-1}(T)d_{k+1}(T)
+ \quad\text{whenever }k\in\mathbb Z\cap[\mu_T(a),\mu_T(b)].
+\]
+Its stated unimodality threshold is
+\[
+ N_0=N_{\rm LC}(467/2000,3).
+\]
+\end{theorem}
+
+This is a statement about every sufficiently large finite tree. It does
+not assert that every finite tree is unimodal, and its threshold is much
+too large to bridge the remaining finite range by enumeration. It also
+does not assert log-concavity of the whole sequence: the central
+log-concave interval is joined to monotone portions that need not be
+log-concave.
+
+The published methodological antecedent is the central-interval strategy
+of Fang, Lu, Nevo, Yao and Zheng~\cite{FLNYZ}, for independence polynomials
+of sufficiently large forests. Ordinary dominating sets require a
+three-state recursion and different contraction and smoothing estimates.
+A second relevant CLT, due to Ralaivaosaona, \v{S}ileikis and
+Wagner~\cite{RSW}, concerns $\log D_{\mathcal T_n}(1)$ when
+$\mathcal T_n$ is a random conditioned Galton--Watson tree. That theorem
+has a different random variable and does not itself prove unimodality
+of the coefficients of $D_T$ for a fixed tree.
+
+\subsection{The tilted distribution and the contraction input}
+
+For a fixed tree $T$ and activity $\lambda>0$, sample a dominating set $S$
+with probability
+\[
+ \mathbb P_\lambda(S)=\frac{\lambda^{|S|}}{D_T(\lambda)},
+ \qquad X=|S|.
+\]
+Then $\mathbb E_\lambda X=\mu_T(\lambda)$ and direct differentiation gives
+\begin{equation}\label{rep:mean-derivative}
+ \frac{d\mu_T(\lambda)}{d\log\lambda}
+ =\operatorname{Var}_\lambda X.
+\end{equation}
+Root a tree and let $A,B,C$ denote the partition functions in which the
+root is, respectively, selected, absent and dominated, or absent and
+undominated; all other required vertices must be dominated. For root
+activity $L$ and child messages $(A_i,B_i,C_i)$, the exact recursion is
+\begin{equation}\label{rep:messages}
+ A=L\prod_i(A_i+B_i+C_i),\qquad
+ B=\prod_i(A_i+B_i)-\prod_iB_i,\qquad
+ C=\prod_iB_i.
+\end{equation}
+The full domination partition function at an unmarked root is $A+B$.
+Marked vertices have their domination requirement waived; at a marked
+root the two absent states are combined, so $B=\prod_i(A_i+B_i)$ and
+$C=0$. Marks are necessary when conditioning a separator vertex to be
+selected and then deleting it.
+
+The finite certificate calculations support a two-channel Fisher
+contraction with
+\[
+ a_0=\frac{233}{1000},\qquad \kappa=\frac{999}{1000},
+ \qquad s_*=\frac12,\qquad M_F=\frac85.
+\]
+Here Fisher information is the squared norm of the centered derivative
+of the log state probabilities under an activity perturbation. The two
+channels distinguish state $C$ from $A,B$, and then distinguish $A$ from
+$B$. The working manuscript supplies state-dependent weights and verifies
+that the information passed from all children to their parent contracts
+by the factor $\kappa$. Its resulting uniform covariance bound is
+\begin{equation}\label{rep:covariance}
+ \operatorname{Var}\left(\sum_{v\in S}g_v\right)
+ \le C\sum_v g_v^2,
+ \qquad C=20{,}000{,}000,
+\end{equation}
+for arbitrary real $g_v$, arbitrary marks, and inhomogeneous activities
+$\lambda_v\ge a_0$. In particular $\operatorname{Var}X\le Cn$.
+The allowance of arbitrary degrees and arbitrary marks is essential:
+a bounded-degree or unmarked version would not justify the separator
+argument that follows.
+
+\subsection{Uniform Gaussian approximation by cutting the tree}
+
+For each $a>a_0$, $R\ge1$, and $0<\zeta\le1$, the recovered manuscript
+derives an explicit threshold $\mathcal N(a,R,\zeta)$ for which
+\begin{equation}\label{rep:mgf}
+ \sup_{|t|\le R}
+ \left|\log\mathbb E\exp\left(\frac{t(X-\mathbb EX)}{\sqrt n}\right)
+ -\frac{t^2}{2n}\operatorname{Var}X\right|\le\zeta
+\end{equation}
+holds for every marked tree with $n\ge\mathcal N(a,R,\zeta)$ and
+activities $\lambda_v\ge a$. Uniformity here is over tree shapes as
+well as activities. The normalized variance can depend on the tree;
+no common limiting variance is required.
+
+Here is the mechanism behind this estimate. Write $F_r$ for weighted
+root information under a common logarithmic activity perturbation, and
+let $h_N$ be the supremum of $F_r/|T|$ over marked rooted trees with
+$|T|\ge N$ and activities above a fixed value between $a_0$ and $a$.
+Splitting branches into those of size at most $K$ and the larger ones
+gives a recursive estimate of the form
+\[
+ h_N\le\left(\sqrt{\kappa h_{K+1}}
+       +A\sqrt{\frac{K\log(e(N+1))}{N}}\right)^2,
+\]
+where $A$ is an explicit constant depending on the activity buffer.
+The small-branch term follows from the covariance bound and a
+conditional-mean entropy estimate; it does not grow linearly in the
+root degree. Iterating the inequality on an explicit rapidly growing
+sequence proves $h_N\longrightarrow0$ uniformly and effectively.
+
+Next, in every component with more than $\epsilon n$ vertices, condition
+a centroid to be selected, delete it, and mark its neighbors. The
+remaining components have at most $\epsilon n$ vertices and are
+independent under the conditioned law. If $m_i$ are the component
+sizes at successive cuts, the centroid property gives
+\[
+ \sum_i\sqrt{m_i/n}\le\frac{2+\sqrt2}{\sqrt\epsilon}.
+\]
+The logarithmic derivative of the probability of selecting a root is
+bounded by a constant times $\sqrt{F_r}$. Consequently the accumulated
+change of the centered log moment generating function is small because
+$h_{\lceil\epsilon n\rceil}$ is small. This estimate is what makes
+conditioning many separators legitimate.
+
+For the independent pieces, integrating~\eqref{rep:covariance} gives
+subgaussian tail bounds, hence a centered third-moment bound of order
+$m_i^{3/2}$. Taylor expansion of the component log moment generating
+functions then produces an error of order $\sqrt\epsilon\,|t|^3$.
+A fourth-moment estimate compares the original and conditioned
+variances. Choosing $\epsilon$ first and $n$ second yields
+\eqref{rep:mgf}. The explicit construction in the source gives, for an
+absolute computable constant $K_0$,
+\[
+ \log\mathcal N(a,R,\zeta)
+ \le K_0\left[
+ \log\left(2+\frac1{\log(a/a_0)}\right)
+ +\log R+\log(1/\zeta)\right]^2.
+\]
+The full source, rather than this abbreviated bound, specifies every
+constant used in its computable threshold.
+
+\subsection{Fourier smoothing: the extra ingredient beyond a CLT}
+
+The domination law at activity $\lambda$ is product Bernoulli
+$p=\lambda/(1+\lambda)$ conditioned on the increasing event of being
+a dominating set. Harris's inequality \cite{Harris} therefore gives stochastic
+domination of the original product measure. This does \emph{not}
+assert positive association of the conditioned law.
+
+The recovered proof establishes the following estimates for a forest
+with $n$ nonisolated vertices:
+\begin{align}
+ \operatorname{Var}_\lambda X&\ge V(p)n,
+ &V(p)&=\frac{p^3(1-p)}{3+4p},\label{rep:variance-lower}\\
+ |\mathbb E_\lambda e^{itX}|&\le
+ \exp\{-F(p)n\sin^2(t/2)\},
+ &F(p)&=\frac{2p^3(1-p)m}{3m+8p^2},\quad m=\min\{1,2p\}.
+ \label{rep:fourier}
+\end{align}
+Isolated vertices contribute only deterministic shifts. These estimates
+hold at every positive activity, independently of the contraction cutoff.
+
+For completeness, the structural reason is a dichotomy between many
+leaves and many path-like vertices. If a tree has $L$ leaves, condition
+on all nonleaves. Every leaf with a selected support is then an independent
+Bernoulli $p$ variable, and the remaining leaves are forced. Integrating
+over the nonleaves yields variance at least $p^2(1-p)L$ and Fourier decay
+with exponent at least $p(1-p)\min\{1,2p\}L\sin^2(t/2)$.
+For the complementary estimate remove all vertices of degree at least
+three and their neighbors. At least $n-4L+8$ vertices remain. One can
+choose at least $(n-4L)/3$ of them at pairwise distance at least three,
+each with degree at most two. Conditional on their complement, their
+selection variables are independent, each forced or Bernoulli $p$.
+A variable is free if all its neighbors are selected; the disjoint
+neighborhoods and stochastic domination give probability at least
+$p^2$ for this event. Combining the two estimates and optimizing over
+$L$ gives~\eqref{rep:variance-lower}--\eqref{rep:fourier}.
+
+For fixed $[a,b]\subset(a_0,\infty)$, these bounds give constants
+$v_0,c_F>0$ with
+\[
+ v_0\le v:=\operatorname{Var}_\lambda X/n\le C,
+ \qquad
+ \left|\mathbb E e^{iu(X-\mathbb EX)/\sqrt n}\right|
+ \le e^{-c_Fu^2/\pi^2}\quad(|u|\le\pi\sqrt n).
+\]
+The latter follows from $\sin(|t|/2)\ge |t|/\pi$ for $|t|\le\pi$.
+Uniform convergence of the real moment generating functions in
+\eqref{rep:mgf}, with their subgaussian bounds, transfers to uniform
+convergence of characteristic functions on every fixed compact
+$u$-interval. The source proves this transfer quantitatively using a
+Chebyshev expansion on an ellipse in the complex plane.
+
+\subsection{Second differences at an integer tilted mean}
+
+Suppose an activity $\lambda\in[a,b]$ has been chosen so that
+$\mathbb E_\lambda X=k\in\mathbb Z$. Put
+$Y=(X-k)/\sqrt n$ and $p_j=\mathbb P_\lambda(X=j)$. Fourier inversion gives
+\begin{equation}\label{rep:curvature-integral}
+ n^{3/2}(2p_k-p_{k-1}-p_{k+1})
+ =\frac1{2\pi}\int_{-\pi\sqrt n}^{\pi\sqrt n}
+ 2n\left(1-\cos\frac u{\sqrt n}\right)\varphi_Y(u)\,du.
+\end{equation}
+The multiplier is bounded by $u^2$ and converges to $u^2$ on bounded
+intervals. The Gaussian Fourier bound supplies an integrable majorant
+$u^2e^{-c_Fu^2/\pi^2}$. On any fixed interval, the Gaussian approximation
+replaces $\varphi_Y(u)$ by $e^{-vu^2/2}$ uniformly. Thus the right side
+is uniformly close to
+\[
+ \frac1{2\pi}\int_{\mathbb R}u^2e^{-vu^2/2}\,du
+ =\frac1{\sqrt{2\pi}\,v^{3/2}}
+ \ge\frac1{\sqrt{2\pi}\,C^{3/2}}>0.
+\]
+This is a uniform comparison with the Gaussian of the \emph{current}
+variance $v$, not an assumption that $v$ converges. Choosing the compact
+interval and then the approximation accuracy gives a uniform finite
+threshold beyond which $2p_k>p_{k-1}+p_{k+1}$. The source quantifies the
+three errors: compact-interval characteristic-function error, replacement
+of the cosine multiplier by $u^2$, and the Fourier tails.
+
+By the arithmetic--geometric mean inequality,
+\[
+ p_k>\frac{p_{k-1}+p_{k+1}}2\ge\sqrt{p_{k-1}p_{k+1}}.
+\]
+Substituting $p_j=d_j(T)\lambda^j/D_T(\lambda)$ cancels all activity
+and normalization factors, giving strict coefficient log-concavity at
+$k$. Equation~\eqref{rep:mean-derivative} and the positive variance lower
+bound show that every integer in $[\mu_T(a),\mu_T(b)]$ is attained by
+one of these tilted means. This proves the stated central interval.
+The $n^{-3/2}$ second-difference calculation is indispensable: ordinary
+weak convergence to a normal law does not control adjacent coefficients.
+
+\subsection{Joining the central interval to the monotone ends}
+
+The recovered manuscript's separate combinatorial induction gives,
+for every isolate-free forest and $1/5\le x\le3/10$,
+\begin{equation}\label{rep:refined-mean}
+ \mu_T(x)\le r_x n-\phi(x)(n-2\gamma(T)),\qquad
+ r_x=\frac{1+x}{2+x},\qquad
+ \phi(x)=\frac{2x^2+3x+2}{(2+x)(1+x)(2x^2+7x+8)}.
+\end{equation}
+It refines the average-order method of Erey~\cite{Erey} using the
+three-state recursion and two alternative decompositions near a deepest
+support. This is another substantive ingredient; the covariance or
+CLT estimate alone does not locate the central interval far enough to
+the left.
+
+Set $a=467/2000=0.2335$ and $g=\gamma(T)/n\in[0,1/2]$. Exact rational
+arithmetic gives
+\begin{align*}
+ &\max\left\{\frac12,\frac{1+2g}{3}\right\}
+ -\bigl(r_a-\phi(a)+2\phi(a)g\bigr)\\
+ &\hspace{35mm}\ge
+ \frac{5707437}{96149297126}>0.
+\end{align*}
+The minimum occurs at $g=1/4$. Define
+\[
+ A=\max\left\{\left\lceil\frac n2\right\rceil,
+ \left\lfloor\frac{n+2\gamma(T)+1}{3}\right\rfloor\right\},
+ \qquad B=\left\lfloor\frac{3n}4\right\rfloor.
+\]
+Alikhani--Peng and Beaton--Schoonhoven provide the nondecreasing
+prefix through $A$~\cite{AP,BS}; Beaton's decreasing-tail theorem
+provides the nonincreasing suffix from $B$~\cite{BeatonThesis}.
+If $A\ge B$, these already establish unimodality. Otherwise the strict
+mean bound gives $\mu_T(a)<A+1$, while stochastic domination gives
+$\mu_T(3)\ge3n/4\ge B$. Central log-concavity therefore applies at
+all $A+1\le k\le B-1$. All coefficients from $d_A$ through $d_B$
+are positive, so this block is unimodal, and the monotone prefix and
+suffix complete the argument.
+
+\paragraph{Scope of the reconstruction.}
+The restored source contains a full argument and exact-arithmetic
+certificate scripts, not merely a proposal to invoke a CLT. The
+analytic implication from its uniform contraction and mean inputs to
+central log-concavity and eventual unimodality has been checked in
+this reconstruction. This is not formal verification or external peer
+review, and the finite certificates cover their stated inequalities
+rather than certify every mathematical step. The appropriate current
+attribution is the recovered September 2026 working manuscript.
+
+\section{Related work and the scope of the source search}
+\subsection{The main mathematical connections}
+The original conjecture and the monotone initial segment are due to
+Alikhani and Peng \cite{AP}. Their small-graph atlas \cite{Atlas}, and
+Beaton's survey and doctoral thesis \cite{BeatonSurvey2017,BeatonThesis},
+are useful starting points for explicit computations. Beaton--Brown
+\cite{BB} prove unimodality for paths, cycles, complete multipartite
+graphs, and sufficiently dense graphs. Burcroff--O'Brien
+\cite{BurcroffObrien2023} add several families, including spiders with
+at most 400 legs, and develop monotonicity criteria. Galvin--Zhang
+\cite{GZ} extend the path and cycle results to arbitrary powers.
+Beaton--Schoonhoven \cite{BS} give tree-specific monotone intervals and
+unimodality when the upper and lower domination numbers differ by less
+than three. The upper domination number is the largest size of an
+inclusion-minimal dominating set.
+
+Omar's preprint \cite{Omar} develops the closed-neighborhood hypergraph
+viewpoint, root bounds, coefficient-ratio criteria and threshold-graph
+log-concavity. These are relevant alternatives to the probabilistic
+methods used here. Du--Heilman--Panova \cite{DHP} and the accompanying
+repository \cite{PatternBoost} provide the directly related
+non-log-concavity constructions and computational search material.
+The two-concentration mechanism has a precedent for independent sets
+in Bhattacharyya--Kahn \cite{BhattacharyyaKahn2013}; it must be adapted
+to the covering constraints for dominating sets.
+
+The tilted mean specializes at activity one to the average order of a
+dominating set. The relevant progression is Beaton--Brown's systematic
+study \cite{BeatonBrown2021}, Erey's forest bound \cite{Erey}, and
+Beaton--Cameron's sharp $2n/3$ bound for every isolate-free graph
+\cite{BeatonCameron2024}. Bounds at activity one alone do not replace
+the low-activity estimate needed in Section~\ref{sec:recovered-clt}.
+For analytic background, Bender \cite{Bender} studies central and local
+limits in enumeration, Dobrushin--Tirozzi \cite{DT} study passage from
+central to local limits for Gibbs measures, and Harris \cite{Harris}
+provides the product-measure correlation inequality used in the
+smoothing argument. The closest direct model for the tree proof is
+Fang--Lu--Nevo--Yao--Zheng \cite{FLNYZ}.
+
+The saved September notes also
+claim arbitrarily many separated valleys and arbitrarily long
+consecutive alternating first differences in connected split graphs.
+Those are asymptotic constructions, not sources of a smaller explicit
+witness. Their complete proofs were not re-audited for this report;
+they are preserved as earlier research files, not used as premises of
+the finite counterexample or tree arguments above.
+
+\subsection{Recent repositories and version status}
+The search, completed on December 5, 2026, used ``domination
+polynomial'', ``dominating-set sequence'', ``non-unimodal'',
+``Alikhani--Peng'', ``trees'', and ``central limit theorem'', with
+platform-specific queries and follow-up reading of relevant records.
+It included arXiv, Zenodo, GitHub, Hexagon, publisher pages and author
+repositories. This is a targeted bibliography, not a claim that every
+relevant item has been indexed or found.
+
+\begin{description}
+\item[arXiv.] The foundational, tree, non-log-concavity, random-tree CLT,
+and independent-set antecedent papers are distinguished in the references.
+In particular, the independent-set theorem \cite{FLNYZ} is not itself
+a domination-polynomial theorem.
+\item[Zenodo and GitHub.] The November 24 and December 1 candidate
+releases \cite{EP26a,EP26b,EP26bcode} provide the explicit examples
+above. The November 25 candidate \cite{RandomULC} claims
+ultra-log-concavity with high probability for $G(n,p)$ when
+$p\le1-\varepsilon$ and $p(\log n)^2\to\infty$; its proof was not
+audited here. None of these candidate deposits should be described as
+peer reviewed. The newer finite certificate was independently
+recomputed here, a narrower statement than verification of its whole paper.
+\item[Hexagon.] Title/abstract searches and the MSC 05C69 listings
+\cite{Hexagon} did not yield a directly relevant ordinary-domination
+unimodality paper in this search. Results on queen domination,
+independent domination, or independence polynomials were not treated
+as answers to the present question.
+\item[Levain Arena.] Its public page announces a project on exact tree
+domination-polynomial unimodality censuses through order 28 and the
+Du--Heilman--Panova trees \cite{Levain}. The underlying reports were
+described as in expert review and unavailable publicly. This is an
+announcement, not an independently checked enumeration result.
+\end{description}
+
+The public candidate sources still describe tree unimodality as open.
+This does not by itself contradict an unpublished eventual-unimodality
+argument: the all-finite-trees conjecture is stronger, and a private
+manuscript is not automatically reflected in public surveys.
+
+A version warning matters for the related-family literature.
+Alikhani--Jahari's arXiv version was withdrawn because a claimed
+closure of unimodality under products was false \cite{AJWithdrawn}.
+A later journal article with the same title is listed separately
+\cite{AlikhaniJahari2017}; its text was not audited here, and no proof
+in this report relies on the withdrawn assertion.
+
+\section{Reproducibility and remaining limitations}
+The accompanying archive contains this report, its TeX source and figure
+assets, the recovered original manuscripts, and the following checks.
+\begin{enumerate}
+\item \texttt{verification/hub\_identity\_check.py} checks
+\eqref{eq:hub-identity} and each of its two hub-conditioned terms by
+exhaustive integer enumeration on five small instances. The source
+figure is retained without modification in
+\texttt{figures/bipartite\_hub\_construction.png}.
+\item \texttt{verification/small\_examples\_check.py} recomputes the
+nine- and twelve-vertex graph sequences by enumerating all subsets, and
+the thirty-two-vertex tree sequence by exact polynomial recursion from
+the Pr\"ufer code in Figure~\ref{fig:dhp32}. All three are unimodal but
+not log-concave. The source URLs and unmodified image hashes are recorded
+in \texttt{figures/PROVENANCE.md}.
+\item \texttt{verification/counterexample\_independent\_check.py}
+recomputes the $70\,949$-vertex split and bipartite valleys with integer
+arithmetic and 96-bit upward-rounded transfer matrices. It uses only
+Python's standard library. The large coefficients are generated by an
+exact recurrence; no enumeration of $2^{70949}$ subsets is attempted.
+\item \texttt{recovered/tree\_source/certificates/run\_certificates.py}
+runs the seven recovered finite certificates. All passed in this
+reconstruction. The aggregate contraction check examined $31\,256$
+boxes and accepted $15\,629$, with maximum subdivision depth $25$.
+The exact covariance comparison is
+$3943627200/233<20\,000\,000$.
+\item \texttt{recovered/alikhani\_peng\_counterexample\_verifier.py}
+reproduces the older calculation. It requires NumPy and SciPy and
+uses floating-point arithmetic. Its parameter names $n,r$ correspond
+to $a,b$ in Section~\ref{sec:oldexample}. Its output is retained, with the
+verification limitation explained in Section~\ref{sec:oldexample}.
+\end{enumerate}
+The original tree source defines every constant entering
+$N_{\rm LC}$; this report gives the mechanism and key quantitative
+inputs rather than duplicating its full proof. In particular,
+no small numerical order threshold is asserted. Successful finite
+certificate execution verifies the specified inequalities, not the
+logical correctness of every reduction in a manuscript. The present
+review found no concrete error in the inspected tree argument, but is
+not formal verification or external peer review.
+
+For further work, the immediate finite-example task is to reduce the
+order well below $70\,949$ with an explicitly specified graph and exact
+valley certificate. For the tree result, the main tasks are independent
+mathematical review of the full source and a usable improvement of the
+effective threshold. The all-finite-trees question and full
+log-concavity remain separate from the eventual-unimodality statement.
+
+\clearpage
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{References}
+\bibitem{AP}
+Saeid Alikhani and Yee-hock Peng,
+Introduction to domination polynomial of a graph,
+\emph{Ars Combinatoria} \textbf{114} (2014), 257--266.
+\url{https://arxiv.org/abs/0905.2251}.
+
+\bibitem{Atlas}
+Saeid Alikhani and Yee-hock Peng,
+An atlas of domination polynomials of graphs of order at most six,
+arXiv:1401.3141 (2014); atlas originally included in Alikhani's 2009 thesis.
+\url{https://arxiv.org/abs/1401.3141}.
+
+\bibitem{BS}
+Iain Beaton and Sam Schoonhoven,
+On the unimodality of nearly well-dominated trees,
+arXiv:2411.02288 (2024).
+\url{https://arxiv.org/abs/2411.02288}.
+
+\bibitem{DHP}
+Alina Du, Steven Heilman, and Greta Panova,
+Trees and graphs with non log-concave dominating set sequence via AI tools,
+arXiv:2605.02193v1 (May 4, 2026).
+\url{https://arxiv.org/abs/2605.02193}.
+
+\bibitem{PatternBoost}
+Steven Heilman, \emph{dominating\_sets\_patternboost}, GitHub repository,
+accessed December 5, 2026.
+\url{https://github.com/sheilman77/dominating_sets_patternboost}.
+
+\bibitem{ChartonEtAl}
+Fran\c{c}ois Charton, Jordan S. Ellenberg, Adam Zsolt Wagner,
+and Geordie Williamson,
+\emph{PatternBoost: Constructions in Mathematics with a Little Help from AI},
+arXiv:2411.00566 (November 1, 2024).
+\url{https://arxiv.org/abs/2411.00566}.
+
+\bibitem{RamosSun}
+Eric Ramos and Sunny Sun,
+\emph{An AI enhanced approach to the tree unimodality conjecture},
+arXiv:2510.18826v2 (October 22, 2025).
+\url{https://arxiv.org/abs/2510.18826}.
+Companion repository:
+\url{https://github.com/ericgramos/TreeUnimodalityPatternBoost}.
+
+\bibitem{BautistaRamos}
+C\'esar Bautista-Ramos,
+\emph{Multiple breaks of log-concavity in the independence polynomials of trees},
+arXiv:2511.00334 (November 1, 2025).
+\url{https://arxiv.org/abs/2511.00334}.
+
+\bibitem{KadrawiLevit}
+Ohr Kadrawi and Vadim E. Levit,
+\emph{The independence polynomial of trees is not always log-concave
+starting from order 26},
+\emph{Ars Mathematica Contemporanea} \textbf{25} (2025), no.~4, Paper P4.03.
+\url{https://doi.org/10.26493/1855-3974.3207.2ad}.
+
+\bibitem{GZ}
+David Galvin and Yufei Zhang,
+The domination polynomial of powers of paths and cycles,
+arXiv:2408.12731 (2024).
+\url{https://arxiv.org/abs/2408.12731}.
+
+\bibitem{Omar}
+Mohamed Omar, New perspectives on the unimodality of domination polynomials,
+arXiv:2601.14494v1 (January 20, 2026).
+\url{https://arxiv.org/abs/2601.14494}.
+
+\bibitem{FLNYZ}
+Ethan X. Fang, Junwei Lu, Eran Nevo, Yuan Yao, and Hailun Zheng,
+Unimodality of independence polynomials for sufficiently large forests,
+arXiv:2609.20961v1 (September 17, 2026).
+\url{https://arxiv.org/abs/2609.20961}.
+Companion repository:
+\url{https://github.com/junwei-lu/Erdos_993_Tree_Independent_Set_Unimodality}.
+
+\bibitem{Harris}
+Theodore E. Harris,
+A lower bound for the critical probability in a certain percolation process,
+\emph{Proceedings of the Cambridge Philosophical Society}
+\textbf{56} (1960), 13--20.
+\url{https://doi.org/10.1017/S0305004100034241}.
+
+\bibitem{Bender}
+Edward A. Bender,
+Central and local limit theorems applied to asymptotic enumeration,
+\emph{Journal of Combinatorial Theory, Series A} \textbf{15} (1973), 91--111.
+\url{https://doi.org/10.1016/0097-3165(73)90038-1}.
+
+\bibitem{DT}
+Roland L. Dobrushin and Brunello Tirozzi,
+The central limit theorem and the problem of equivalence of ensembles,
+\emph{Communications in Mathematical Physics} \textbf{54} (1977), 173--192.
+\url{https://doi.org/10.1007/BF01614136}.
+
+\bibitem{EP26a}
+Anonymous, \emph{Domination polynomials with many peaks: counterexamples
+to the Alikhani--Peng conjecture and the minimum-degree scale for a central mode},
+unrefereed research candidate, version 0.1.0-candidate, November 24, 2026.
+\url{https://doi.org/10.5281/zenodo.24511988}.
+\url{https://github.com/ipitchford/domination-polynomial-unimodality-counterexamples}.
+
+\bibitem{EP26b}
+Anonymous, \emph{How many peaks can a bounded-degree domination polynomial have?},
+unrefereed research candidate, version 0.1.0-candidate, December 1, 2026
+(release announcement December 2).
+\url{https://doi.org/10.5281/zenodo.24733204}.
+\url{https://evidencepress.org/releases/bounded-degree-domination-peaks/}.
+
+\bibitem{EP26bcode}
+\emph{bounded-degree-domination-peaks}, companion source and certificate
+repository, version 0.1.0-candidate, accessed December 5, 2026.
+\url{https://github.com/ipitchford/bounded-degree-domination-peaks/tree/v0.1.0-candidate}.
+
+\bibitem{RandomULC}
+Anonymous, \emph{When is the domination polynomial of a random graph
+ultra-log-concave?}, unrefereed research candidate, version 0.1.0-candidate,
+November 25, 2026.
+\url{https://doi.org/10.5281/zenodo.24540957}.
+\url{https://github.com/ipitchford/random-graph-domination-ultra-log-concavity}.
+
+\bibitem{Hexagon}
+Hexagon, repository search and MSC 05C69 listings, accessed December 5, 2026.
+\url{https://hexagonmath.org/search?advanced=1&msc=05C69&per_page=100}.
+Search record, not a mathematical theorem or a peer-review certification.
+
+\bibitem{Levain}
+Levain Arena, public mathematics-project announcements and review status,
+accessed December 5, 2026. \url{https://levainarena.org/}.
+
+\bibitem{AJWithdrawn}
+Saeid Alikhani and Somayeh Jahari,
+Some families of graphs whose domination polynomials are unimodal,
+arXiv:1401.1159v2, withdrawn January 9, 2014.
+\url{https://arxiv.org/abs/1401.1159}.
+
+\bibitem{BB}
+Iain Beaton and Jason I. Brown,
+\emph{On the unimodality of domination polynomials},
+Graphs and Combinatorics \textbf{38} (2022), Article 90.
+\href{https://doi.org/10.1007/s00373-022-02487-x}{doi:10.1007/s00373-022-02487-x};
+\href{https://arxiv.org/abs/2012.11813}{arXiv:2012.11813}.
+% Paths, cycles, complete multipartite graphs, and minimum-degree criterion implying almost-all-graphs unimodality.
+
+\bibitem{BeatonThesis}
+Iain Angus Cameron Beaton,
+\emph{On dominating sets and the domination polynomial},
+Ph.D. thesis, Dalhousie University, 2021.
+\url{https://dalspace.library.dal.ca/handle/10222/80765}.
+% For graphs without isolated vertices: weakly decreasing domination sequence from floor(3n/4).
+% This exact statement and thesis handle are explicitly cited by Galvin--Zhang arXiv:2408.12731, p.2 and references.
+
+\bibitem{BeatonSurvey2017}
+Iain Angus Cameron Beaton,
+\emph{Domination polynomials: a brief survey and analysis},
+Master's thesis, Dalhousie University, 2017.
+\url{https://dalspace.library.dal.ca/handle/10222/73123}.
+% Foundational survey; this is the relevant survey, not an Alikhani--Jahari survey.
+
+\bibitem{BurcroffObrien2023}
+Amanda Burcroff and Grace O'Brien,
+\emph{Unimodality and monotonic portions of certain domination polynomials},
+Discrete Mathematics \textbf{346} (2023), no.~9, Article 113508.
+\href{https://doi.org/10.1016/j.disc.2023.113508}{doi:10.1016/j.disc.2023.113508};
+\href{https://arxiv.org/abs/2110.00709}{arXiv:2110.00709}.
+% Spiders with <=400 legs; lollipops; complete-graph products; monotone upper tail via upper domination number.
+
+\bibitem{AlikhaniJahari2017}
+Saeid Alikhani and Somayeh Jahari,
+\emph{Some families of graphs whose domination polynomials are unimodal},
+Iranian Journal of Mathematical Sciences and Informatics \textbf{12} (2017), no.~1, 69--80.
+\href{https://doi.org/10.7508/ijmsi.2017.01.006}{doi:10.7508/ijmsi.2017.01.006}.
+% CAUTION: arXiv:1401.1159v2 (2014) is WITHDRAWN because the product-of-unimodal-polynomials assertion was false.
+% Cite the journal separately; do not silently use withdrawn arXiv version as proof.
+% Journal metadata verified in bibliographies of primary Beaton--Brown and Burcroff--O'Brien papers;
+% journal itself inaccessible in this search. Later primary sources credit friendship/corona families.
+
+\bibitem{BeatonBrown2021}
+Iain Beaton and Jason I. Brown,
+\emph{The average order of dominating sets of a graph},
+Discrete Mathematics \textbf{344} (2021), no.~12, Article 112595.
+\href{https://doi.org/10.1016/j.disc.2021.112595}{doi:10.1016/j.disc.2021.112595};
+\href{https://arxiv.org/abs/2008.06531}{arXiv:2008.06531}.
+% Introduces systematic avd study; star minimizes average among trees; conjectures 2n/3 upper bound.
+
+\bibitem{Erey}
+Aysel Erey,
+\emph{On the average order of a dominating set of a forest},
+Discrete Mathematics \textbf{346} (2023), no.~1, Article 113127.
+\href{https://doi.org/10.1016/j.disc.2022.113127}{doi:10.1016/j.disc.2022.113127};
+\href{https://arxiv.org/abs/2104.00600}{arXiv:2104.00600}.
+% Proves avd <=2n/3 for forests without isolated vertices and characterizes equality.
+
+\bibitem{BeatonCameron2024}
+Iain Beaton and Ben Cameron,
+\emph{A tight upper bound on the average order of dominating sets of a graph},
+Journal of Graph Theory \textbf{107} (2024), no.~3, 463--477.
+\href{https://doi.org/10.1002/jgt.23143}{doi:10.1002/jgt.23143};
+\href{https://arxiv.org/abs/2208.10475}{arXiv:2208.10475}.
+% Proves avd <=2n/3 for every graph without isolated vertices; equality classification and average Vizing.
+
+\bibitem{BhattacharyyaKahn2013}
+Arnab Bhattacharyya and Jeff Kahn,
+\emph{A bipartite graph with non-unimodal independent set sequence},
+Electronic Journal of Combinatorics \textbf{20} (2013), no.~4, Paper P11.
+\href{https://doi.org/10.37236/3034}{doi:10.37236/3034}.
+% Phase-mixture precedent for nonunimodality; independence polynomial, not domination polynomial.
+
+\bibitem{RSW}
+Dimbinaina Ralaivaosaona, Matas \v{S}ileikis, and Stephan Wagner,
+\emph{A central limit theorem for almost local additive tree functionals},
+Algorithmica \textbf{82} (2020), 642--679.
+\href{https://doi.org/10.1007/s00453-019-00622-4}{doi:10.1007/s00453-019-00622-4};
+\href{https://arxiv.org/abs/1810.00467}{arXiv:1810.00467}.
+% Theorem 13 is CLT for log(total number of dominating sets) of conditioned Galton--Watson trees.
+% It is NOT CLT for cardinality of a uniform dominating set in arbitrary deterministic trees.
+
+\end{thebibliography}
+\end{document}
